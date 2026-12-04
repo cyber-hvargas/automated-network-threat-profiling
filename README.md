@@ -62,7 +62,7 @@ To identify latent behavioral traffic profiles without relying on static signatu
 | 8                     |     203,344.18     |             0.1325             |             0.1206             |
 
 Both the **Elbow Method** and **Silhouette Coefficient** identified $k = 3$ as the optimal cluster partition, achieving a **Silhouette Score** of **0.2697**—nearly double the Phase 1 score of 0.1363. Cross-tabulating the resulting clusters against `Attack_Type` and inspecting the cluster centroids reveals three distinct operational profiles:
-[image]
+![](/images/poster_fig4_elbow_silhouette.png)
 
 
 | **Feature / Attack Proportion**  | **Cluster 0 (Probing/Flood)** | **Cluster 1 (Web Baseline)** | **Cluster 2 (Volumetric Attack)** |
@@ -77,8 +77,7 @@ Both the **Elbow Method** and **Silhouette Coefficient** identified $k = 3$ as t
 | Attack_Type: Malicious Total (%) |            92.62%             |            48.21%            |              99.83%               |
 
 Unlike Phase 1—where every cluster held an uninformative 33.3% uniform split of attacks—Phase 2 segments network traffic into actionable security zones:
-[image]
-
+![](/images/poster_fig3_centroid_heatmap.png)
 
 - **Cluster 0 — High-Anomaly Small-Packet Attacks (92.62% Malicious):** Defined by the highest anomaly scores (+1.175 SD), below-average packet sizes (-0.484 SD), elevated malware/alert indicators (~45%–51%), and Registered ports (71.2%). Only 7.38% of records in this cluster are benign, making this profile representative of rapid reconnaissance scans, command-and-control beacons, and compact packet floods.
     
@@ -102,10 +101,10 @@ To test whether an Intrusion Prevention System (IPS) can predict `Action_Taken` 
 | Severity_Level (Weighted Avg) |    0.4271     |   0.4627   |    0.4334    |         28,431         |
 
 Evaluating the confusion matrices, False Negative rates, and Gini feature importances yields two central operational conclusions:
-[image]
+![](/images/Pasted image 20261115122523.png)
 
 - **Effective Tier-1 Filtering of Benign Traffic:** When predicting `Action_Taken`, the header-only Random Forest achieves **61.79% accuracy** (Weighted F1 = 0.5953) and identifies `Ignored` (routine/allowed) traffic with **83.65% recall** and **73.74% precision** (F1 = 0.7838). Similarly, when predicting `Severity_Level`, accuracy increases from 32.45% (Phase 1) to **46.27%** (Phase 2), catching **72.02% of `Low` severity traffic** (F1 = 0.6172). Gini importance rankings confirm that while `Packet_Length_Scaled` remains the primary splitter (0.7427), port and protocol metadata now provide 25.71% of the predictive power (`Port_Category_Well_Known` = 0.1519, `Port_Category_Registered` = 0.0458, `Traffic_Type_HTTP` = 0.0377).
-[image]
+![](/images/poster_fig5_rf_importance.png)
 
 **High False Negative Risk on Critical Threats Without Payload Inspection:** Despite strong performance on routine traffic, header-only classification achieves a recall of only **23.72% on `High` severity threats** (missing 4,284 of 5,616 critical events—a **76.28% False Negative rate**) and **20.42% recall on `Blocked` events**. Because sophisticated attacks frequently spoof standard packet lengths and common ports, baseline packet headers alone are insufficient to classify attack severity; a production IPS must combine header pre-filtering with deep payload inspection and post-inspection SIEM metrics (`Anomaly_Score` and `Malware_Indicator_Present`) to prevent critical False Negatives.
 
