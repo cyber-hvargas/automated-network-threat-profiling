@@ -101,7 +101,7 @@ To test whether an Intrusion Prevention System (IPS) can predict `Action_Taken` 
 | Severity_Level (Weighted Avg) |    0.4271     |   0.4627   |    0.4334    |         28,431         |
 
 Evaluating the confusion matrices, False Negative rates, and Gini feature importances yields two central operational conclusions:
-![](/images/Pasted image 20261115122523.png)
+![](/images/confusion.png)
 
 - **Effective Tier-1 Filtering of Benign Traffic:** When predicting `Action_Taken`, the header-only Random Forest achieves **61.79% accuracy** (Weighted F1 = 0.5953) and identifies `Ignored` (routine/allowed) traffic with **83.65% recall** and **73.74% precision** (F1 = 0.7838). Similarly, when predicting `Severity_Level`, accuracy increases from 32.45% (Phase 1) to **46.27%** (Phase 2), catching **72.02% of `Low` severity traffic** (F1 = 0.6172). Gini importance rankings confirm that while `Packet_Length_Scaled` remains the primary splitter (0.7427), port and protocol metadata now provide 25.71% of the predictive power (`Port_Category_Well_Known` = 0.1519, `Port_Category_Registered` = 0.0458, `Traffic_Type_HTTP` = 0.0377).
 ![](/images/poster_fig5_rf_importance.png)
